@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel - Harvester Connect</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        table {
+            margin-bottom: 40px;
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 8px;
+            border: 1px solid #ccc;
+        }
+        h2 {
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Admin Panel - Manage Harvester & Farmer Records</h2>
+    <button onclick="logout()" style="float: right; margin-bottom: 20px;">Logout</button>
+
+    <!-- Harvesters Table -->
+    <h3>Harvester Owners</h3>
+    <table id="harvesterTable">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Machine Type</th>
+                <th>Vehicle No</th>
+                <th>Location</th>
+                <th>Availability</th>
+                <th>Contact</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="adminHarvesterBody"></tbody>
+    </table>
+
+    <!-- Farmers Table -->
+    <h3>Farmers</h3>
+    <table id="farmerTable">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Required Date</th>
+                <th>Contact</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="adminFarmerBody"></tbody>
+    </table>
+
+    <script>
+        // Block unauthorized users
+        if (localStorage.getItem("isAdmin") !== "true") {
+            alert("Unauthorized access! Please login as admin.");
+            window.location.href = "login.html";
+        }
+
+        const harvesterBody = document.getElementById("adminHarvesterBody");
+        const farmerBody = document.getElementById("adminFarmerBody");
+
+        // Load data
+        let harvesters = JSON.parse(localStorage.getItem("harvesters")) || [];
+        let farmers = JSON.parse(localStorage.getItem("farmers")) || [];
+
+        function renderHarvesters() {
+            harvesterBody.innerHTML = "";
+            harvesters.forEach((h, index) => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${h.name}</td>
+                    <td>${h.machine}</td>
+                    <td>${h.vnumber}</td>
+                    <td>${h.location}</td>
+                    <td>${h.dates}</td>
+                    <td>${h.contact}</td>
+                    <td><button onclick="deleteHarvester(${index})">Delete</button></td>
+                `;
+                harvesterBody.appendChild(row);
+            });
+        }
+
+        function renderFarmers() {
+            farmerBody.innerHTML = "";
+            farmers.forEach((f, index) => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${f.name}</td>
+                    <td>${f.location}</td>
+                    <td>${f.date}</td>
+                    <td>${f.contact}</td>
+                    <td><button onclick="deleteFarmer(${index})">Delete</button></td>
+                `;
+                farmerBody.appendChild(row);
+            });
+        }
+
+        function deleteHarvester(index) {
+            if (confirm("Are you sure you want to delete this harvester record?")) {
+                harvesters.splice(index, 1);
+                localStorage.setItem("harvesters", JSON.stringify(harvesters));
+                renderHarvesters();
+            }
+        }
+
+        function deleteFarmer(index) {
+            if (confirm("Are you sure you want to delete this farmer record?")) {
+                farmers.splice(index, 1);
+                localStorage.setItem("farmers", JSON.stringify(farmers));
+                renderFarmers();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("isAdmin");
+            window.location.href = "login.html";
+        }
+
+        // Initial Render
+        renderHarvesters();
+        renderFarmers();
+    </script>
+    <div style="margin-top: 30px;">
+        <button onclick="window.location.href='farmer.html'">Register as Farmer</button>
+        <button onclick="window.location.href='harvester.html'">Register as Harvester Owner</button>
+    </div>
+    <div style="margin-top: 30px;">
+        <button onclick="window.location.href='index.html'">HOME</button>
+    </div>
+    
+    
+</body>
+
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Farmers List</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        input[type="text"] {
+            padding: 8px;
+            width: 300px;
+            margin-bottom: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+    <h2>Registered Farmers</h2>
+
+    <input type="text" id="searchInput" placeholder="Search by name, village, or crop" onkeyup="filterFarmers()">
+
+    <table id="farmerTable">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Village</th>
+                <th>Crop</th>
+                <th>Land Area</th>
+                <th>Contact</th>
+            </tr>
+        </thead>
+        <tbody id="farmerBody"></tbody>
+    </table>
+
+    <div style="margin-top: 30px;">
+        <button onclick="window.location.href='index.html'">HOME</button>
+    </div>
+
+    <script>
+        const farmers = JSON.parse(localStorage.getItem("farmers")) || [];
+        const tbody = document.getElementById("farmerBody");
+
+        function renderFarmers(list) {
+            tbody.innerHTML = "";
+            list.forEach(farmer => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${farmer.name}</td>
+                    <td>${farmer.village}</td>
+                    <td>${farmer.crop}</td>
+                    <td>${farmer.area}</td>
+                    <td>${farmer.contact}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterFarmers() {
+            const search = document.getElementById("searchInput").value.toLowerCase();
+            const filtered = farmers.filter(f =>
+                f.name.toLowerCase().includes(search) ||
+                f.village.toLowerCase().includes(search) ||
+                f.crop.toLowerCase().includes(search)
+            );
+            renderFarmers(filtered);
+        }
+
+        renderFarmers(farmers);
+    </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Harvesters List</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        input[type="text"] {
+            padding: 8px;
+            width: 300px;
+            margin-bottom: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+    <h2>Registered Harvester Owners</h2>
+
+    <input type="text" id="searchInput" placeholder="Search by name, machine, or location" onkeyup="filterHarvesters()">
+
+    <table id="harvesterTable">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Machine</th>
+                <th>Location</th>
+                <th>Availability</th>
+                <th>Contact</th>
+                <th>Vehicle No</th>
+            </tr>
+        </thead>
+        <tbody id="harvesterBody"></tbody>
+    </table>
+
+    <div style="margin-top: 30px;">
+        <button onclick="window.location.href='index.html'">HOME</button>
+    </div>
+
+    <script>
+        const harvesters = JSON.parse(localStorage.getItem("harvesters")) || [];
+        const tbody = document.getElementById("harvesterBody");
+
+        function renderHarvesters(list) {
+            tbody.innerHTML = "";
+            list.forEach(h => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${h.name}</td>
+                    <td>${h.machine}</td>
+                    <td>${h.location}</td>
+                    <td>${h.dates}</td>
+                    <td>${h.contact}</td>
+                    <td>${h.vnumber}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterHarvesters() {
+            const search = document.getElementById("searchInput").value.toLowerCase();
+            const filtered = harvesters.filter(h =>
+                h.name.toLowerCase().includes(search) ||
+                h.machine.toLowerCase().includes(search) ||
+                h.location.toLowerCase().includes(search)
+            );
+            renderHarvesters(filtered);
+        }
+
+        renderHarvesters(harvesters);
+    </script>
+</body>
+</html>
